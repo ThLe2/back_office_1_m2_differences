@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le jeu des 7 différences — Back office 1</title>
+<style>
+:root{--prune:#8C1E70;--prune-fonce:#5E1349;--prune-clair:#F4E6EE;--accent:#C77BAA;
+ --vert:#283C28;--gris:#3C3C3C;--gris-moyen:#8A7A85;--filet:#E8DCE5;--creme:#FAF6F8;
+ --ok:#2F7A4F;--ko:#B23B3B;--amb:#B5852A;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--creme);color:var(--gris);font-family:"Nunito","Segoe UI",Helvetica,Arial,sans-serif;font-size:16px;line-height:1.62}
+.wrap{max-width:960px;margin:0 auto;padding:0 18px 60px}
+header.bandeau{background:var(--prune-fonce);color:#fff;padding:18px 0;border-bottom:4px solid var(--accent)}
+header.bandeau .wrap{padding-bottom:0}
+.chapitre{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#EAD3E3}
+.chapitre span{color:var(--accent);margin:0 6px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:27px;line-height:1.25;margin:8px 0 4px;color:#fff}
+.sous{color:#EAD3E3;font-size:14.5px;margin:0}
+h2{font-family:Georgia,"Times New Roman",serif;font-size:20px;color:var(--prune-fonce);margin:34px 0 0;padding-bottom:8px;border-bottom:2px solid var(--filet)}
+h2 .num{color:var(--accent);margin-right:8px}
+h3{font-size:15px;color:var(--vert);margin:20px 0 8px;letter-spacing:.02em}
+.carte{background:#fff;border:1px solid var(--filet);border-radius:10px;padding:20px 22px;margin:18px 0;box-shadow:0 1px 2px rgba(94,19,73,.05)}
+.enc{background:var(--prune-clair);border-left:5px solid var(--prune);padding:14px 18px;border-radius:0 8px 8px 0;margin:18px 0;font-size:15.2px}
+.enc .t{display:block;font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;font-weight:800;color:var(--prune-fonce);margin-bottom:6px}
+.enc.al{background:#FBF4F4;border-left-color:var(--ko)}.enc.al .t{color:var(--ko)}
+.enc.ci{background:#FCF8F0;border-left-color:var(--amb)}.enc.ci .t{color:#8A6418}
+.enc.okb{background:#F1F8F3;border-left-color:var(--ok)}.enc.okb .t{color:var(--ok)}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.tri>div,.duo>div{background:#fff;border:1px solid var(--filet);border-radius:9px;padding:14px 15px;font-size:14.5px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.tri .h,.duo .h{font-weight:800;color:var(--prune-fonce);margin-bottom:6px;font-size:13.5px;text-transform:uppercase;letter-spacing:.05em}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.8px;background:#fff}
+th,td{border:1px solid var(--filet);padding:9px 12px;text-align:left;vertical-align:top}
+thead th{background:var(--prune-clair);color:var(--prune-fonce);font-size:13.5px}
+td.n{text-align:right;white-space:nowrap}
+b,strong{color:var(--vert)}
+button{font-family:inherit}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--prune);color:#fff;border:0;border-radius:8px;padding:11px 20px;font-weight:700;font-size:15px;cursor:pointer}
+.btn:hover{background:var(--prune-fonce)}
+.btn.sec{background:#fff;color:var(--prune);border:2px solid var(--prune)}
+.btn:disabled{background:#B9A9B4;cursor:default}
+.btn.valide{background:var(--ok)}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0 6px}
+.score{font-weight:800;color:var(--prune-fonce);font-size:17px}
+.fige{pointer-events:none}
+.mail{background:#fff;border:1px solid var(--filet);border-radius:8px;font-size:14.8px;margin:12px 0}
+.mail .tete{background:var(--prune-clair);padding:8px 14px;border-radius:8px 8px 0 0;font-size:13.5px;color:var(--prune-fonce)}
+.mail .corps{padding:12px 16px}
+textarea{width:100%;min-height:90px;font-family:inherit;font-size:15px;padding:10px 12px;border:1.5px solid var(--filet);border-radius:8px}
+textarea:disabled{background:#F7F2F5}
+.modele{display:none}
+.modele.vu{display:block}
+.coche label{display:block;padding:4px 0;cursor:pointer}
+footer{text-align:center;font-size:12.5px;color:var(--gris-moyen);padding:26px 18px 12px;border-top:1px solid var(--filet);margin-top:44px}
+@media(max-width:640px){.duo,.tri{grid-template-columns:1fr}h1{font-size:22px}}
+
+.fiches{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.fiche{background:#fff;border:1px solid var(--filet);border-radius:10px;overflow:hidden}
+.fiche .t{background:var(--prune-fonce);color:#fff;padding:9px 14px;font-weight:700;font-size:14px}
+.fiche .t.s{background:var(--prune)}
+.ch{display:grid;grid-template-columns:42% 58%;border-top:1px solid var(--filet);font-size:14.5px}
+.ch span{padding:7px 12px}.ch span:first-child{color:var(--gris-moyen);font-size:13.5px}
+.saisie .ch span:last-child{cursor:pointer;border-radius:4px}
+.saisie .ch span:last-child:hover{background:var(--prune-clair)}
+.saisie .ch span.sel{background:#FBE3EF;outline:2px solid var(--prune)}
+.saisie .ch span.ok{background:#DDF0E3;outline:2px solid var(--ok)}
+.saisie .ch span.faux{background:#FBE7E7;outline:2px solid var(--ko);text-decoration:line-through}
+.saisie .ch span.manque{background:#FCEFD9;outline:2px dashed var(--amb)}
+@media(max-width:700px){.fiches{grid-template-columns:1fr}}</style></head>
+<body>
+<header class="bandeau"><div class="wrap">
+ <div class="chapitre">Back office 1 <span>/</span> Module 2</div><h1>Le jeu des 7 différences</h1><p class="sous">Contrôler une saisie à partir de sa source</p>
+</div></header>
+<div class="wrap">
+<div class="carte"><p>Un collègue a saisi la fiche de droite à partir du dossier de gauche. Elle contient <b>7 erreurs de saisie</b>.
+Cliquez, dans la <b>fiche saisie</b>, sur chaque valeur qui ne correspond pas au dossier. Un second clic annule la sélection.</p>
+<div class="enc ci"><span class="t">La méthode</span>Comparez <b>ligne à ligne</b>, en commençant par les chiffres : dates, numéros, codes. C’est là que se cachent les inversions.</div>
+<div class="fiches"><div class="fiche"><div class="t">Dossier — Fiche client — commande à livrer</div><div class="ch"><span>Civilité</span><span>Monsieur</span></div><div class="ch"><span>Nom</span><span>LEMAIRE</span></div><div class="ch"><span>Prénom</span><span>Julien</span></div><div class="ch"><span>N° de commande</span><span>MA-20 4417</span></div><div class="ch"><span>Article</span><span>Lampe Orsay, laiton</span></div><div class="ch"><span>Quantité</span><span>2</span></div><div class="ch"><span>Adresse</span><span>8 allée des Tilleuls</span></div><div class="ch"><span>Code postal</span><span>59650</span></div><div class="ch"><span>Ville</span><span>Villeneuve-d’Ascq</span></div><div class="ch"><span>Téléphone</span><span>06 12 45 78 90</span></div><div class="ch"><span>E-mail</span><span>j.lemaire@mail.fr</span></div><div class="ch"><span>Mode de livraison</span><span>À domicile</span></div><div class="ch"><span>Date de livraison</span><span>Jeudi 14</span></div><div class="ch"><span>Créneau</span><span>8 h – 13 h</span></div></div>
+<div class="fiche saisie" id="saisie"><div class="t s">Fiche saisie — à contrôler</div><div class="ch"><span>Civilité</span><span data-i="0" data-diff="0" data-juste="Monsieur">Monsieur</span></div><div class="ch"><span>Nom</span><span data-i="1" data-diff="0" data-juste="LEMAIRE">LEMAIRE</span></div><div class="ch"><span>Prénom</span><span data-i="2" data-diff="1" data-juste="Julien">Julian</span></div><div class="ch"><span>N° de commande</span><span data-i="3" data-diff="1" data-juste="MA-20 4417">MA-20 4471</span></div><div class="ch"><span>Article</span><span data-i="4" data-diff="0" data-juste="Lampe Orsay, laiton">Lampe Orsay, laiton</span></div><div class="ch"><span>Quantité</span><span data-i="5" data-diff="1" data-juste="2">3</span></div><div class="ch"><span>Adresse</span><span data-i="6" data-diff="0" data-juste="8 allée des Tilleuls">8 allée des Tilleuls</span></div><div class="ch"><span>Code postal</span><span data-i="7" data-diff="1" data-juste="59650">59560</span></div><div class="ch"><span>Ville</span><span data-i="8" data-diff="0" data-juste="Villeneuve-d’Ascq">Villeneuve-d’Ascq</span></div><div class="ch"><span>Téléphone</span><span data-i="9" data-diff="0" data-juste="06 12 45 78 90">06 12 45 78 90</span></div><div class="ch"><span>E-mail</span><span data-i="10" data-diff="1" data-juste="j.lemaire@mail.fr">j.lemaire@mail.com</span></div><div class="ch"><span>Mode de livraison</span><span data-i="11" data-diff="1" data-juste="À domicile">En point relais</span></div><div class="ch"><span>Date de livraison</span><span data-i="12" data-diff="0" data-juste="Jeudi 14">Jeudi 14</span></div><div class="ch"><span>Créneau</span><span data-i="13" data-diff="1" data-juste="8 h – 13 h">13 h – 18 h</span></div></div></div>
+<p class="score" id="compteur">0 sélection sur 7 erreurs à trouver</p>
+<div class="actions"><button class="btn" id="valider" onclick="valider()">Valider mes réponses</button><button class="btn sec" id="rejouer" onclick="location.reload()" style="display:none">Recommencer l’exercice</button></div>
+<div id="fin" style="display:none" class="enc"><span class="t">Résultat</span><span id="bilan"></span><span style="display:block;margin-top:8px;font-weight:700;color:var(--prune-fonce)">Vous pouvez maintenant valider l’étape dans le portail.</span></div></div>
+<footer>TMK Performances - N° Siret : 49841924100027 - Code NAF : 8559A</footer>
+</div>
+<script>const NB=7;const S=[...document.querySelectorAll('#saisie span[data-i]')];
+S.forEach(s=>s.onclick=()=>{if(document.getElementById('saisie').classList.contains('fige'))return;s.classList.toggle('sel');
+ document.getElementById('compteur').textContent=S.filter(x=>x.classList.contains('sel')).length+' sélection(s) sur '+NB+' erreurs à trouver'});
+function valider(){const z=document.getElementById('saisie');z.classList.add('fige');let ok=0,faux=0;
+ S.forEach(s=>{const sel=s.classList.contains('sel'),d=s.dataset.diff==='1';s.classList.remove('sel');
+  if(sel&&d){s.classList.add('ok');s.title='Valeur juste : '+s.dataset.juste;s.textContent+=' → '+s.dataset.juste;ok++}
+  else if(sel&&!d){s.classList.add('faux');faux++}
+  else if(!sel&&d){s.classList.add('manque');s.textContent+=' → '+s.dataset.juste}});
+ const v=document.getElementById('valider');v.disabled=true;v.textContent='Exercice validé';v.classList.add('valide');
+ const f=document.getElementById('fin');f.style.display='block';f.className='enc '+(ok===NB&&!faux?'okb':'ci');
+ document.getElementById('bilan').textContent='Erreurs trouvées : '+ok+' / '+NB+(faux?' · Sélections à tort : '+faux:'')+'. En vert : trouvées ; en orange : oubliées ; barré en rouge : valeurs justes sélectionnées à tort. La valeur juste est indiquée après la flèche.';
+ document.getElementById('rejouer').style.display='inline-flex';}</script>
+</body></html>
