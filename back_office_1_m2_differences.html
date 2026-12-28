@@ -81,6 +81,13 @@ Cliquez, dans la <b>fiche saisie</b>, sur chaque valeur qui ne correspond pas au
 <div id="fin" style="display:none" class="enc"><span class="t">Résultat</span><span id="bilan"></span><span style="display:block;margin-top:8px;font-weight:700;color:var(--prune-fonce)">Vous pouvez maintenant valider l’étape dans le portail.</span></div></div>
 <footer>TMK Performances - N° Siret : 49841924100027 - Code NAF : 8559A</footer>
 </div>
+<script>/* TMK jeu v1 (28/12/2026) : envoie le résultat d'une partie terminée au portail du LMS.
+   Hors du portail, sans effet. Score indicatif, jamais compté dans la note. */
+(function(){var t0=null;
+['pointerdown','keydown'].forEach(function(n){addEventListener(n,function(){if(t0===null)t0=Date.now()},true)});
+window.tmkPartie=function(score,total,detail,duree){try{
+ if(duree==null)duree=t0===null?0:Math.round((Date.now()-t0)/1000);t0=null;
+ if(parent!==window)parent.postMessage({type:'tmk-jeu',v:1,score:score,total:total,duree_s:duree,detail:detail||{}},'*')}catch(e){}}})();</script>
 <script>const NB=7;const S=[...document.querySelectorAll('#saisie span[data-i]')];
 S.forEach(s=>s.onclick=()=>{if(document.getElementById('saisie').classList.contains('fige'))return;s.classList.toggle('sel');
  document.getElementById('compteur').textContent=S.filter(x=>x.classList.contains('sel')).length+' sélection(s) sur '+NB+' erreurs à trouver'});
@@ -92,5 +99,5 @@ function valider(){const z=document.getElementById('saisie');z.classList.add('fi
  const v=document.getElementById('valider');v.disabled=true;v.textContent='Exercice validé';v.classList.add('valide');
  const f=document.getElementById('fin');f.style.display='block';f.className='enc '+(ok===NB&&!faux?'okb':'ci');
  document.getElementById('bilan').textContent='Erreurs trouvées : '+ok+' / '+NB+(faux?' · Sélections à tort : '+faux:'')+'. En vert : trouvées ; en orange : oubliées ; barré en rouge : valeurs justes sélectionnées à tort. La valeur juste est indiquée après la flèche.';
- document.getElementById('rejouer').style.display='inline-flex';}</script>
+ document.getElementById('rejouer').style.display='inline-flex';tmkPartie(ok,NB,{faux:faux});}</script>
 </body></html>
